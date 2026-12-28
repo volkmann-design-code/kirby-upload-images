@@ -3,6 +3,7 @@
 namespace VolkmannDesignCode\UploadImages;
 
 use Imagick as Image;
+use ImagickException;
 use Kirby\Image\Darkroom\Imagick;
 
 /**
@@ -51,10 +52,31 @@ class ImagickDarkroom extends Imagick
 
 	/**
 	 * Kirby's strip (all but the colour profile), unless `strip` is false.
+	 * Imagick removes an empty profile, but throws as if there were none
+	 * (`iptc` in JPEGs written by iOS): so they are removed here first, and
+	 * the error only counts while the profile is still there.
 	 */
 	protected function strip(Image $image, array $options): Image
 	{
-		return ($options['strip'] ?? true) === false ? $image : parent::strip($image, $options);
+		if (($options['strip'] ?? true) === false) {
+			return $image;
+		}
+
+		foreach ($image->getImageProfiles('*', false) as $profile) {
+			if (in_array($profile, $options['profiles'] ?? [], true) === true) {
+				continue;
+			}
+
+			try {
+				$image->removeImageProfile($profile);
+			} catch (ImagickException $error) {
+				if (in_array($profile, $image->getImageProfiles('*', false), true) === true) {
+					throw $error;
+				}
+			}
+		}
+
+		return parent::strip($image, $options);
 	}
 
 	protected function save(Image $image, string $file, array $options): bool

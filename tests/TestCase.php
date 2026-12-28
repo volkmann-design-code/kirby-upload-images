@@ -19,6 +19,8 @@ use VolkmannDesignCode\UploadImages\UploadImages;
  * 51.31295, 9.48012 with "Example Camera"; `photo.heic` 900 × 1200 with
  * the same EXIF; `photo-plain.jpg` without GPS; `photo-rotated.jpg`
  * 400 × 300 pixels with EXIF orientation 6 (shown 300 × 400);
+ * `photo-ios-camera.jpg` 400 × 300, written by Apple's ImageIO as the
+ * camera of an iOS app does, with a Display P3 colour profile;
  * `iphone.heic` a real iPhone 14 Pro photo (4032 × 3024, Vancouver Island,
  * 2026-08-17), metadata and location kept on purpose.
  */

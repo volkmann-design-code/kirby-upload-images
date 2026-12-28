@@ -64,6 +64,22 @@ class ImagickTest extends TestCase
 		$this->assertSame([300, 400], $this->dimensions($this->upload($this->fixture('photo-rotated.jpg'), 'turned.jpg')));
 	}
 
+	/**
+	 * JPEGs written by iOS have an empty `iptc` profile: Imagick removes it,
+	 * but throws.
+	 */
+	public function testAJpegFromAnIosCamera(): void
+	{
+		$this->requireImagick();
+
+		$file = $this->upload($this->fixture('photo-ios-camera.jpg'), 'camera.jpg');
+
+		$this->assertSame([400, 300], $this->dimensions($file));
+		$this->assertSame('2026-12-28 09:00:00', $file->content()->get('taken')->value());
+		// only the colour profile is left
+		$this->assertSame(['icc'], (new \Imagick($file->root()))->getImageProfiles('*', false));
+	}
+
 	public function testTransparencyBecomesWhiteInAJpeg(): void
 	{
 		$this->requireImagick();
